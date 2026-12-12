@@ -1,125 +1,179 @@
 import { requireAuth } from '@/lib/auth'
 import prisma from '@/lib/db'
-import type { Paper, TaskLog } from '@/types'
-import { FileText, Mail, CheckCircle, Clock } from 'lucide-react'
-import Link from 'next/link'
+import { getAllJobHealth } from '@/lib/ops'
+import type { DigestSnapshot } from '@/types'
+import DigestHomeClient, {
+  type SerializedDigestDetail,
+  type SerializedDigestSummary,
+  type SerializedLinkedItem,
+} from './components/DigestHomeClient'
 
-export default async function DashboardPage() {
-  await requireAuth()
+export const dynamic = 'force-dynamic'
 
-  const totalPapers = await prisma.paper.count()
-  const todayPapers = await prisma.paper.count({
-    where: {
-      createdAt: {
-        gte: new Date(Date.now() - 24 * 60 * 60 * 1000),
-      },
+function parseSnapshot(raw: unknown): DigestSnapshot {
+  const obj = (raw && typeof raw === 'object' ? raw : {}) as Partial<DigestSnapshot>
+  return {
+    counts: {
+      newsTotal: obj.counts?.newsTotal ?? 0,
+      newsMajor: obj.counts?.newsMajor ?? 0,
+      newsNotable: obj.counts?.newsNotable ?? 0,
+      papersTotal: obj.counts?.papersTotal ?? 0,
+      papersMajor: obj.counts?.papersMajor ?? 0,
+      papersNotable: obj.counts?.papersNotable ?? 0,
+      suppressedMajorNews: obj.counts?.suppressedMajorNews ?? 0,
+      emailMajorShown: obj.counts?.emailMajorShown ?? 0,
+      emailMajorOverflow: obj.counts?.emailMajorOverflow ?? 0,
     },
-  })
-  const notifiedPapers = await prisma.paper.count({ where: { status: 'notified' } })
-  const analyzedPapers = await prisma.paper.count({ where: { status: 'analyzed' } })
-
-  const recentPapers: Paper[] = await prisma.paper.findMany({
-    orderBy: { publishedAt: 'desc' },
-    take: 5,
-  })
-
-  const recentTasks: TaskLog[] = await prisma.taskLog.findMany({
-    orderBy: { createdAt: 'desc' },
-    take: 5,
-  })
-
-  return (
-    <div className="space-y-8">
-      <div>
-        <h1 className="text-2xl font-bold">仪表盘</h1>
-        <p className="text-gray-500">arXiv 论文监控概览</p>
-      </div>
-
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-        <StatCard icon={FileText} label="论文总数" value={totalPapers} />
-        <StatCard icon={Clock} label="24 小时内新增" value={todayPapers} />
-        <StatCard icon={Mail} label="已发送日报" value={notifiedPapers} />
-        <StatCard icon={CheckCircle} label="已深入分析" value={analyzedPapers} />
-      </div>
-
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-        <section className="bg-white rounded-lg shadow p-6">
-          <div className="flex items-center justify-between mb-4">
-            <h2 className="text-lg font-semibold">最近论文</h2>
-            <Link href="/papers" className="text-sm text-slate-600 hover:text-slate-900">
-              查看全部 →
-            </Link>
-          </div>
-          <div className="space-y-4">
-            {recentPapers.length === 0 && (
-              <p className="text-gray-400 text-sm">暂无论文</p>
-            )}
-            {recentPapers.map((paper) => (
-              <div key={paper.id} className="border-b border-gray-100 pb-3 last:border-0">
-                <Link
-                  href={`/paper/${paper.arxivId}`}
-                  className="font-medium text-slate-900 hover:text-slate-600 line-clamp-1"
-                >
-                  {paper.title}
-                </Link>
-                <p className="text-xs text-gray-500 mt-1">
-                  {paper.publishedAt.toLocaleDateString('zh-CN')} · {paper.status}
-                </p>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        <section className="bg-white rounded-lg shadow p-6">
-          <div className="flex items-center justify-between mb-4">
-            <h2 className="text-lg font-semibold">最近任务</h2>
-            <Link href="/tasks" className="text-sm text-slate-600 hover:text-slate-900">
-              查看全部 →
-            </Link>
-          </div>
-          <div className="space-y-3">
-            {recentTasks.length === 0 && (
-              <p className="text-gray-400 text-sm">暂无任务记录</p>
-            )}
-            {recentTasks.map((task) => (
-              <div key={task.id} className="flex items-center justify-between text-sm">
-                <span className="text-gray-700">{task.taskType}</span>
-                <span
-                  className={`px-2 py-0.5 rounded-full text-xs ${
-                    task.status === 'success'
-                      ? 'bg-green-100 text-green-700'
-                      : 'bg-red-100 text-red-700'
-                  }`}
-                >
-                  {task.status}
-                </span>
-              </div>
-            ))}
-          </div>
-        </section>
-      </div>
-    </div>
-  )
+    majorItems: Array.isArray(obj.majorItems) ? obj.majorItems : [],
+    notableItems: Array.isArray(obj.notableItems) ? obj.notableItems : [],
+    normalItems: Array.isArray(obj.normalItems) ? obj.normalItems : [],
+    fallbackNormalUsed: Boolean(obj.fallbackNormalUsed),
+    healthSummary: typeof obj.healthSummary === 'string' ? obj.healthSummary : undefined,
+    models: obj.models,
+  }
 }
 
-function StatCard({
-  icon: Icon,
-  label,
-  value,
+export default async function BriefingHomePage({
+  searchParams,
 }: {
-  icon: typeof FileText
-  label: string
-  value: number
+  searchParams: Promise<{ digest?: string }>
 }) {
+  await requireAuth()
+  const { digest: requestedId } = await searchParams
+
+  const [digests, unreadNews, unreadPapers, unreadMajorNews, unreadMajorPapers, health] =
+    await Promise.all([
+      prisma.digest.findMany({
+        orderBy: { createdAt: 'desc' },
+        take: 40,
+      }),
+      prisma.newsItem.count({ where: { isRead: false } }),
+      prisma.paper.count({ where: { isRead: false } }),
+      prisma.newsItem.count({
+        where: {
+          isRead: false,
+          OR: [{ importanceOverride: 'major' }, { importanceOverride: null, aiImportance: 'major' }],
+        },
+      }),
+      prisma.paper.count({
+        where: {
+          isRead: false,
+          OR: [{ importanceOverride: 'major' }, { importanceOverride: null, aiImportance: 'major' }],
+        },
+      }),
+      getAllJobHealth(),
+    ])
+
+  const summaries: SerializedDigestSummary[] = digests.map((d) => ({
+    id: d.id,
+    type: d.type,
+    title: d.title,
+    periodStart: d.periodStart.toISOString(),
+    periodEnd: d.periodEnd.toISOString(),
+    emailSent: d.emailSent,
+    hadImage: d.hadImage,
+    createdAt: d.createdAt.toISOString(),
+    counts: parseSnapshot(d.contentJson).counts,
+  }))
+
+  const activeRow =
+    (requestedId ? digests.find((d) => d.id === requestedId) : undefined) || digests[0] || null
+
+  let initialDetail: SerializedDigestDetail | null = null
+  if (activeRow) {
+    const [newsRows, paperRows] =
+      activeRow.type === 'daily'
+        ? await Promise.all([
+            prisma.newsItem.findMany({
+              where: { digestId: activeRow.id },
+              include: { source: { select: { name: true } } },
+              orderBy: { publishedAt: 'desc' },
+            }),
+            prisma.paper.findMany({
+              where: { digestId: activeRow.id },
+              orderBy: { publishedAt: 'desc' },
+            }),
+          ])
+        : await Promise.all([
+            prisma.newsItem.findMany({
+              where: { publishedAt: { gte: activeRow.periodStart, lte: activeRow.periodEnd } },
+              include: { source: { select: { name: true } } },
+              orderBy: { publishedAt: 'desc' },
+              take: 150,
+            }),
+            prisma.paper.findMany({
+              where: { publishedAt: { gte: activeRow.periodStart, lte: activeRow.periodEnd } },
+              orderBy: { publishedAt: 'desc' },
+              take: 150,
+            }),
+          ])
+
+    const linkedItems: SerializedLinkedItem[] = [
+      ...newsRows.map((n) => ({
+        kind: 'news' as const,
+        id: n.id,
+        title: n.title,
+        summary: n.summary,
+        sourceLabel: n.source.name,
+        category: n.category,
+        url: n.url,
+        publishedAt: n.publishedAt.toISOString(),
+        aiImportance: n.aiImportance,
+        importanceOverride: n.importanceOverride,
+        importanceRule: n.importanceRule,
+        importanceReason: n.importanceReason,
+        overrideNote: n.overrideNote,
+        suppressedReason: n.suppressedReason,
+        isRead: n.isRead,
+        isStarred: n.isStarred,
+      })),
+      ...paperRows.map((p) => ({
+        kind: 'paper' as const,
+        id: p.id,
+        arxivId: p.arxivId,
+        title: p.title,
+        summary: p.summaryZh || p.summary.slice(0, 260),
+        sourceLabel: `${p.authors.split(',').slice(0, 3).join(', ')}${p.categories ? ` · ${p.categories.split(',')[0]}` : ''}`,
+        url: `https://arxiv.org/abs/${p.arxivId}`,
+        publishedAt: p.publishedAt.toISOString(),
+        aiImportance: p.aiImportance,
+        importanceOverride: p.importanceOverride,
+        importanceRule: p.importanceRule,
+        importanceReason: p.importanceReason,
+        overrideNote: p.overrideNote,
+        suppressedReason: null,
+        isRead: p.isRead,
+        isStarred: p.isStarred,
+      })),
+    ]
+
+    initialDetail = {
+      id: activeRow.id,
+      type: activeRow.type,
+      title: activeRow.title,
+      periodStart: activeRow.periodStart.toISOString(),
+      periodEnd: activeRow.periodEnd.toISOString(),
+      overview: activeRow.overview,
+      emailSent: activeRow.emailSent,
+      emailSentAt: activeRow.emailSentAt?.toISOString() || null,
+      hadImage: activeRow.hadImage,
+      createdAt: activeRow.createdAt.toISOString(),
+      snapshot: parseSnapshot(activeRow.contentJson),
+      linkedItems,
+    }
+  }
+
+  const failingJobs = health.filter((h) => h.consecutiveFailures > 0).length
+
   return (
-    <div className="bg-white rounded-lg shadow p-5 flex items-center gap-4">
-      <div className="p-3 bg-slate-100 rounded-lg">
-        <Icon size={24} className="text-slate-700" />
-      </div>
-      <div>
-        <p className="text-2xl font-bold">{value}</p>
-        <p className="text-sm text-gray-500">{label}</p>
-      </div>
-    </div>
+    <DigestHomeClient
+      initialSummaries={summaries}
+      initialDetail={initialDetail}
+      stats={{
+        unreadTotal: unreadNews + unreadPapers,
+        unreadMajor: unreadMajorNews + unreadMajorPapers,
+        failingJobs,
+      }}
+    />
   )
 }

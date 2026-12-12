@@ -1,6 +1,3 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
 generator client {
   provider = "prisma-client-js"
 }
@@ -12,41 +9,151 @@ datasource db {
 model Config {
   id        String   @id @default(cuid())
   key       String   @unique
-  value     String
+  value     String   @db.Text
   updatedAt DateTime @updatedAt
 }
 
 model Task {
-  id            String   @id @default(cuid())
-  name          String   // 任务名称，如 "AI 论文追踪"
-  query         String   // arXiv 查询表达式
-  maxResults    Int      @default(50)
-  emailTo       String?  // 接收邮件地址
-  enabled       Boolean  @default(true)
-  createdAt     DateTime @default(now())
-  updatedAt     DateTime @updatedAt
+  id         String   @id @default(cuid())
+  name       String   // 任务名称，如 "AI 论文追踪"
+  query      String   // arXiv 查询表达式
+  maxResults Int      @default(50)
+  emailTo    String?  // 历史字段（保留兼容，邮件已改为全局统一收件人合并发送）
+  enabled    Boolean  @default(true)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
 }
 
 model Paper {
-  id            String    @id @default(cuid())
-  arxivId       String    @unique
-  title         String
-  authors       String
-  summary       String    @db.Text
-  pdfUrl        String
-  publishedAt   DateTime
-  categories    String
-  status        String    // new / summarized / notified / analyzing / analyzed
-  summaryZh     String?   @db.Text
-  fullAnalysis  String?   @db.Text
-  taskId        String?   // 关联的任务 ID
-  createdAt     DateTime  @default(now())
-  updatedAt     DateTime  @updatedAt
+  id                 String    @id @default(cuid())
+  arxivId            String    @unique
+  title              String
+  authors            String
+  summary            String    @db.Text
+  pdfUrl             String
+  publishedAt        DateTime
+  categories         String
+  status             String    // new / pending / summarized / notified / analyzing / analyzed
+  summaryZh          String?   @db.Text
+  fullAnalysis       String?   @db.Text
+  taskId             String?   // 关联的任务 ID
+  aiImportance       String    @default("normal") // major / notable / normal
+  importanceOverride String?   // major / notable / normal
+  importanceRule     String?
+  importanceReason   String?   @db.Text
+  overrideNote       String?   @db.Text
+  overrideAt         DateTime?
+  isRead             Boolean   @default(false)
+  isStarred          Boolean   @default(false)
+  digestedAt         DateTime?
+  alertedAt          DateTime?
+  digestId           String?
+  digest             Digest?   @relation(fields: [digestId], references: [id], onDelete: SetNull)
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+
+  @@index([digestedAt])
+  @@index([publishedAt])
+  @@index([overrideAt])
+}
+
+model RssSource {
+  id                 String     @id @default(cuid())
+  name               String
+  url                String     @unique
+  mode               String     @default("digest") // digest（汇总型晚报） / article（普通单条源）
+  maxItems           Int        @default(5)
+  filterRecentOnly   Boolean    @default(true)
+  enabled            Boolean    @default(true)
+  textProvider       String?    // cloudflare / moss / openai-compatible
+  textModel          String?
+  textBaseUrl        String?
+  textApiKeyEnc      String?    @db.Text
+  aiContextWindow    Int?
+  aiMaxTokens        Int?
+  aiTemperature      Float?
+  textParams         Json?
+  systemPrompt       String?    @db.Text
+  userPromptTemplate String?    @db.Text
+  createdAt          DateTime   @default(now())
+  updatedAt          DateTime   @updatedAt
+  entries            RssEntry[]
+  newsItems          NewsItem[]
+}
+
+model RssEntry {
+  id          String     @id @default(cuid())
+  sourceId    String
+  source      RssSource  @relation(fields: [sourceId], references: [id], onDelete: Cascade)
+  guidOrLink  String
+  title       String
+  link        String
+  publishedAt DateTime
+  rawContent  String?    @db.Text
+  truncated   Boolean    @default(false)
+  modelUsed   String?
+  createdAt   DateTime   @default(now())
+  items       NewsItem[]
+
+  @@unique([sourceId, guidOrLink])
+  @@index([publishedAt])
+}
+
+model NewsItem {
+  id                 String    @id @default(cuid())
+  entryId            String
+  entry              RssEntry  @relation(fields: [entryId], references: [id], onDelete: Cascade)
+  sourceId           String
+  source             RssSource @relation(fields: [sourceId], references: [id], onDelete: Cascade)
+  title              String
+  category           String    @default("其他新闻")
+  summary            String    @db.Text
+  url                String
+  publishedAt        DateTime
+  eventFingerprint   String?
+  aiImportance       String    @default("normal") // major / notable / normal
+  importanceOverride String?   // major / notable / normal
+  importanceRule     String?
+  importanceReason   String?   @db.Text
+  overrideNote       String?   @db.Text
+  overrideAt         DateTime?
+  isRead             Boolean   @default(false)
+  isStarred          Boolean   @default(false)
+  digestedAt         DateTime?
+  alertedAt          DateTime?
+  suppressedReason   String?   @db.Text
+  digestId           String?
+  digest             Digest?   @relation(fields: [digestId], references: [id], onDelete: SetNull)
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+
+  @@index([digestedAt])
+  @@index([alertedAt])
+  @@index([publishedAt])
+  @@index([overrideAt])
+}
+
+model Digest {
+  id          String     @id @default(cuid())
+  type        String     // daily / weekly / custom
+  title       String
+  periodStart DateTime
+  periodEnd   DateTime
+  overview    String     @db.Text
+  contentJson Json
+  emailSent   Boolean    @default(false)
+  emailSentAt DateTime?
+  hadImage    Boolean    @default(false)
+  createdAt   DateTime   @default(now())
+  papers      Paper[]
+  newsItems   NewsItem[]
+
+  @@index([type, createdAt])
 }
 
 model TaskLog {
   id        String   @id @default(cuid())
-  taskType  String   // daily-check / analyze-pdf / send-email
+  taskType  String   // arxiv-check / rss-check / digest-and-notify / weekly-digest / analyze-pdf / failure-alert
   status    String   // success / failure
   message   String?  @db.Text
   meta      Json?
@@ -55,7 +162,7 @@ model TaskLog {
 
 model Prompt {
   id        String   @id @default(cuid())
-  name      String   @unique // summarize-abstract / daily-summary / analyze-paper
+  name      String   @unique
   content   String   @db.Text
   updatedAt DateTime @updatedAt
 }

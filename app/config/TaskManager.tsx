@@ -119,10 +119,15 @@ export default function TaskManager() {
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <h2 className="text-lg font-semibold">追踪任务</h2>
+        <div>
+          <h2 className="text-lg font-semibold text-slate-900">arXiv 论文追踪任务</h2>
+          <p className="text-xs text-slate-500 mt-0.5">
+            命中重大的论文与周报已统一由上方「全局收件邮箱」合并发送，不再按任务单独发信
+          </p>
+        </div>
         <button
           onClick={startCreate}
-          className="px-4 py-2 bg-slate-900 text-white rounded-md hover:bg-slate-800 text-sm"
+          className="px-4 py-2 bg-slate-900 text-white rounded-lg hover:bg-slate-800 text-sm"
         >
           + 新建任务
         </button>
@@ -234,14 +239,14 @@ export default function TaskManager() {
 
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">
-                接收邮件地址
+                备注邮箱（已废弃，可选留空）
               </label>
               <input
                 type="email"
                 value={form.emailTo}
                 onChange={(e) => setForm({ ...form, emailTo: e.target.value })}
                 className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-slate-500"
-                placeholder="your@email.com（留空则不发邮件）"
+                placeholder="统一在全局通知设置中配置收件人"
               />
             </div>
 

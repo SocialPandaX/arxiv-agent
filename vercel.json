@@ -1,8 +1,16 @@
 {
   "crons": [
     {
-      "path": "/api/cron/daily-check",
+      "path": "/api/cron/arxiv-check",
       "schedule": "0 6 * * *"
+    },
+    {
+      "path": "/api/cron/rss-check",
+      "schedule": "15 12 * * *"
+    },
+    {
+      "path": "/api/cron/digest-and-notify",
+      "schedule": "30 12 * * *"
     }
   ]
 }

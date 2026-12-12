@@ -1,13 +1,16 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { requireApiAuth } from '@/lib/auth'
 import prisma from '@/lib/db'
 import { downloadAndExtractPdf } from '@/lib/pdf'
 import { analyzeFullPaper, summarizeAbstract } from '@/lib/llm'
 import type { Paper } from '@/types'
 
 export async function POST(
-  request: NextRequest,
+  _request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
+  const denied = await requireApiAuth()
+  if (denied) return denied
   const { id } = await params
 
   let paper: Paper | null = null

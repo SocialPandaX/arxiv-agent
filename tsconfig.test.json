@@ -15,6 +15,13 @@
     "lib/arxiv.ts",
     "lib/arxiv-plan.ts",
     "lib/rate-limit.ts",
+    "lib/rss.ts",
+    "lib/grading.ts",
+    "lib/health-state.ts",
+    "lib/providers/types.ts",
+    "lib/providers/models.ts",
+    "lib/providers/text.ts",
+    "lib/providers/image.ts",
     "tests/*.test.ts"
   ],
   "exclude": ["node_modules"]

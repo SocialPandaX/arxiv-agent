@@ -1,9 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { requireAuth } from '@/lib/auth'
+import { requireApiAuth } from '@/lib/auth'
 import prisma from '@/lib/db'
 
 export async function DELETE(request: NextRequest) {
-  await requireAuth()
+  const denied = await requireApiAuth()
+  if (denied) return denied
   const body = await request.json()
   const { ids } = body as { ids: string[] }
 
