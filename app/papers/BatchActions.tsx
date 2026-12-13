@@ -22,11 +22,8 @@ export default function BatchActions({
         body: JSON.stringify({ arxivIds: selectedIds }),
       })
 
-      if (res.ok) {
-        onDone()
-      } else {
-        alert('批量删除失败')
-      }
+      if (res.ok) onDone()
+      else alert('批量删除失败')
     } catch {
       alert('批量删除失败')
     } finally {
@@ -35,7 +32,7 @@ export default function BatchActions({
   }
 
   async function handleBatchAnalyze() {
-    if (!confirm(`确定要分析选中的 ${selectedIds.length} 篇论文吗？分析可能需要较长时间。`)) return
+    if (!confirm(`确定要分析选中的 ${selectedIds.length} 篇论文吗？`)) return
 
     setLoading('analyze')
     try {
@@ -61,13 +58,13 @@ export default function BatchActions({
   if (selectedIds.length === 0) return null
 
   return (
-    <div className="flex flex-wrap items-center gap-2.5 bg-[#f3efe7] border border-stone-200 rounded-xl px-4 py-2.5">
-      <span className="text-xs text-stone-700 font-medium">已选择 {selectedIds.length} 篇</span>
+    <div className="flex flex-wrap items-center gap-2.5 bg-blue-50 border border-blue-200 rounded-lg px-4 py-2">
+      <span className="text-xs text-blue-700 font-medium">已选择 {selectedIds.length} 篇</span>
       <button
         type="button"
         onClick={handleBatchDelete}
         disabled={loading !== null}
-        className="px-3 py-1.5 text-xs font-medium bg-red-700 text-white rounded-lg hover:bg-red-800 disabled:opacity-50"
+        className="px-3 py-1.5 text-xs bg-red-600 text-white rounded hover:bg-red-700 disabled:opacity-50"
       >
         {loading === 'delete' ? '删除中...' : '批量删除'}
       </button>
@@ -75,7 +72,7 @@ export default function BatchActions({
         type="button"
         onClick={handleBatchAnalyze}
         disabled={loading !== null}
-        className="px-3 py-1.5 text-xs font-medium bg-stone-900 text-[#faf8f4] rounded-lg hover:bg-stone-800 disabled:opacity-50"
+        className="px-3 py-1.5 text-xs bg-slate-900 text-white rounded hover:bg-slate-700 disabled:opacity-50"
       >
         {loading === 'analyze' ? '提交中...' : '批量分析'}
       </button>

@@ -10,7 +10,7 @@ import 'highlight.js/styles/github.css'
 
 export default function MarkdownContent({ content }: { content: string }) {
   return (
-    <div className="prose prose-stone max-w-none prose-headings:font-editorial">
+    <div className="prose prose-slate max-w-none">
       <ReactMarkdown
         remarkPlugins={[remarkGfm, remarkMath]}
         rehypePlugins={[rehypeKatex, rehypeHighlight]}

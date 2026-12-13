@@ -33,7 +33,7 @@ export default function DeleteButton({ arxivId }: { arxivId: string }) {
       onClick={handleDelete}
       disabled={deleting}
       title="删除论文"
-      className="p-1.5 text-stone-400 hover:text-red-700 rounded-lg transition-colors disabled:opacity-50"
+      className="p-1.5 text-gray-400 hover:text-rose-600 rounded-md transition-colors disabled:opacity-50"
     >
       <Trash2 size={14} />
     </button>

@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import { Play } from 'lucide-react'
-import { formatCnDateTime } from '@/app/components/ItemControls'
+import { formatCnDateTime, InfoTip } from '@/app/components/ItemControls'
 import type { JobHealthState } from '@/types'
 
 interface TaskLogRow {
@@ -21,10 +21,10 @@ interface HealthCardItem {
 }
 
 const MANUAL_JOBS = [
-  { key: 'arxiv', label: '抓取论文', desc: '拉取 arXiv 并摘要分级' },
-  { key: 'rss', label: '抓取 RSS', desc: '拆解晚报事件并分级' },
-  { key: 'digest', label: '生成今日简报', desc: '归档汇总并检查重大告警' },
-  { key: 'weekly', label: '生成并发送周报', desc: '汇总近 7 天并发送邮件' },
+  { key: 'arxiv', label: '抓取论文' },
+  { key: 'rss', label: '抓取 RSS' },
+  { key: 'digest', label: '生成今日简报' },
+  { key: 'weekly', label: '生成并发送周报' },
 ] as const
 
 export default function TasksClient({
@@ -54,7 +54,7 @@ export default function TasksClient({
   }
 
   async function triggerJob(job: (typeof MANUAL_JOBS)[number]['key']) {
-    if (job === 'weekly' && !confirm('确定立即生成一份过去 7 天的周报并尝试发送邮件吗？')) {
+    if (job === 'weekly' && !confirm('确定立即生成过去 7 天的周报并发送邮件？')) {
       return
     }
     setRunningJob(job)
@@ -67,7 +67,7 @@ export default function TasksClient({
       })
       const data = await res.json().catch(() => ({}))
       if (res.ok) {
-        setRunFeedback({ ok: true, text: data.message || '执行完成，即将刷新日志...' })
+        setRunFeedback({ ok: true, text: data.message || '执行完成' })
         setTimeout(() => window.location.reload(), 1200)
       } else {
         setRunFeedback({
@@ -76,14 +76,14 @@ export default function TasksClient({
         })
       }
     } catch {
-      setRunFeedback({ ok: false, text: '请求失败或执行超时，请稍后刷新查看任务日志' })
+      setRunFeedback({ ok: false, text: '请求失败或超时，请稍后刷新日志' })
     } finally {
       setRunningJob(null)
     }
   }
 
   async function handleBatchDelete() {
-    if (!confirm(`确定要删除选中的 ${selectedIds.size} 条日志吗？此操作不可恢复。`)) return
+    if (!confirm(`确定要删除选中的 ${selectedIds.size} 条日志？`)) return
     setDeleting(true)
     try {
       const res = await fetch('/api/tasks/batch', {
@@ -101,7 +101,12 @@ export default function TasksClient({
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
+      <header className="flex items-center gap-2">
+        <h1 className="text-2xl font-bold text-gray-900">任务与运行状态</h1>
+        <InfoTip text="单个定时环节连续失败 2 次会自动发送异常提醒邮件，恢复正常前不重复发送。" />
+      </header>
+
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         {healthCards.map((card) => {
           const isFailing = card.state.consecutiveFailures > 0
@@ -109,24 +114,24 @@ export default function TasksClient({
           return (
             <div
               key={card.key}
-              className={`bg-white rounded-2xl border p-5 shadow-xs space-y-2 ${
-                isFailing ? 'border-red-300 bg-red-50/35' : 'border-stone-200/90'
+              className={`bg-white rounded-xl border p-4 shadow-xs space-y-1.5 ${
+                isFailing ? 'border-rose-300 bg-rose-50/40' : 'border-gray-200'
               }`}
             >
               <div className="flex items-center justify-between gap-2">
-                <h2 className="text-sm font-semibold text-stone-950">{card.label}</h2>
+                <h2 className="text-sm font-semibold text-gray-900">{card.label}</h2>
                 <span
-                  className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium ${
+                  className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-xs font-medium ${
                     isOk
-                      ? 'bg-emerald-50 text-emerald-800 border border-emerald-200'
+                      ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
                       : isFailing
-                        ? 'bg-red-50 text-red-800 border border-red-200'
-                        : 'bg-stone-100 text-stone-500 border border-stone-200'
+                        ? 'bg-rose-50 text-rose-700 border border-rose-200'
+                        : 'bg-gray-100 text-gray-500 border border-gray-200'
                   }`}
                 >
                   <span
                     className={`w-1.5 h-1.5 rounded-full ${
-                      isOk ? 'bg-emerald-600' : isFailing ? 'bg-red-600' : 'bg-stone-400'
+                      isOk ? 'bg-emerald-600' : isFailing ? 'bg-rose-600' : 'bg-gray-400'
                     }`}
                   />
                   {isOk
@@ -136,58 +141,42 @@ export default function TasksClient({
                       : '待首次运行'}
                 </span>
               </div>
-              <p className="text-xs text-stone-500">{card.scheduleLabel}</p>
+              <p className="text-xs text-gray-500">{card.scheduleLabel}</p>
               {card.state.lastSuccessAt && (
-                <p className="text-xs text-stone-400 tabular-nums">
+                <p className="text-xs text-gray-400 tabular-nums">
                   上次成功：{formatCnDateTime(card.state.lastSuccessAt)}
                 </p>
               )}
               {card.state.lastError && (
-                <p className="text-xs text-red-800 bg-red-50/80 border border-red-200/70 rounded-lg px-2.5 py-1.5 line-clamp-2">
-                  {card.state.lastError}
-                </p>
+                <p className="text-xs text-rose-700 line-clamp-2 pt-0.5">{card.state.lastError}</p>
               )}
             </div>
           )
         })}
       </div>
 
-      <div className="bg-white border border-stone-200/90 rounded-2xl p-5 shadow-xs space-y-3">
-        <div className="text-xs font-semibold uppercase tracking-wider text-stone-500">
-          手动触发
-        </div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
-          {MANUAL_JOBS.map((item) => {
-            const active = runningJob === item.key
-            return (
-              <button
-                key={item.key}
-                type="button"
-                disabled={runningJob !== null}
-                onClick={() => triggerJob(item.key)}
-                className="text-left p-3.5 rounded-xl border border-stone-200 bg-[#faf8f4]/70 hover:bg-stone-900 hover:text-[#faf8f4] hover:border-stone-900 group transition-all disabled:opacity-50"
-              >
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-sm font-medium">
-                    {active ? '执行中...' : item.label}
-                  </span>
-                  <Play size={13} className="text-stone-400 group-hover:text-stone-200 shrink-0" />
-                </div>
-                <p className="text-[11px] text-stone-500 group-hover:text-stone-300 mt-1">
-                  {item.desc}
-                </p>
-              </button>
-            )
-          })}
-        </div>
+      <div className="bg-white border border-gray-200 rounded-xl p-4 shadow-xs flex flex-wrap items-center gap-2.5">
+        <span className="text-sm font-medium text-gray-700 mr-1">手动触发</span>
+        {MANUAL_JOBS.map((item) => (
+          <button
+            key={item.key}
+            type="button"
+            disabled={runningJob !== null}
+            onClick={() => triggerJob(item.key)}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg border border-gray-200 bg-gray-50 hover:bg-slate-900 hover:text-white hover:border-slate-900 transition-colors disabled:opacity-50"
+          >
+            <Play size={12} />
+            {runningJob === item.key ? '执行中...' : item.label}
+          </button>
+        ))}
       </div>
 
       {runFeedback && (
         <div
-          className={`text-sm px-4 py-3 rounded-xl border ${
+          className={`text-sm px-4 py-2.5 rounded-lg border ${
             runFeedback.ok
-              ? 'bg-emerald-50 border-emerald-200 text-emerald-900'
-              : 'bg-red-50 border-red-200 text-red-900'
+              ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
+              : 'bg-rose-50 border-rose-200 text-rose-800'
           }`}
         >
           {runFeedback.text}
@@ -195,84 +184,80 @@ export default function TasksClient({
       )}
 
       {selectedIds.size > 0 && (
-        <div className="flex items-center gap-3 bg-[#f3efe7] border border-stone-200 rounded-xl px-4 py-3">
-          <span className="text-xs text-stone-700 font-medium">已选择 {selectedIds.size} 条</span>
+        <div className="flex items-center gap-3 bg-blue-50 border border-blue-200 rounded-lg px-4 py-2.5">
+          <span className="text-xs text-blue-700 font-medium">已选择 {selectedIds.size} 条</span>
           <button
             type="button"
             onClick={handleBatchDelete}
             disabled={deleting}
-            className="px-3 py-1.5 text-xs font-medium bg-red-700 text-white rounded-lg hover:bg-red-800 disabled:opacity-50"
+            className="px-3 py-1.5 text-xs bg-rose-600 text-white rounded hover:bg-rose-700 disabled:opacity-50"
           >
             {deleting ? '删除中...' : '批量删除'}
           </button>
         </div>
       )}
 
-      <div className="bg-white border border-stone-200/90 rounded-2xl shadow-xs overflow-hidden">
+      <div className="bg-white border border-gray-200 rounded-xl shadow-xs overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
-            <thead className="bg-[#faf8f4] border-b border-stone-200">
+            <thead className="bg-gray-50 border-b border-gray-200">
               <tr>
-                <th className="text-left px-4 py-3.5 w-10">
+                <th className="text-left px-4 py-3 w-10">
                   <input
                     type="checkbox"
                     checked={isAllSelected}
                     onChange={toggleSelectAll}
-                    className="rounded border-stone-300"
+                    className="rounded border-gray-300"
                   />
                 </th>
-                <th className="text-left px-4 py-3.5 text-xs font-semibold text-stone-600 whitespace-nowrap">
+                <th className="text-left px-4 py-3 text-xs font-medium text-gray-600 whitespace-nowrap">
                   时间
                 </th>
-                <th className="text-left px-4 py-3.5 text-xs font-semibold text-stone-600 whitespace-nowrap">
+                <th className="text-left px-4 py-3 text-xs font-medium text-gray-600 whitespace-nowrap">
                   任务类型
                 </th>
-                <th className="text-left px-4 py-3.5 text-xs font-semibold text-stone-600 whitespace-nowrap">
+                <th className="text-left px-4 py-3 text-xs font-medium text-gray-600 whitespace-nowrap">
                   状态
                 </th>
-                <th className="text-left px-4 py-3.5 text-xs font-semibold text-stone-600">
-                  执行摘要
-                </th>
+                <th className="text-left px-4 py-3 text-xs font-medium text-gray-600">消息</th>
               </tr>
             </thead>
             <tbody>
               {tasks.length === 0 && (
                 <tr>
-                  <td colSpan={5} className="px-4 py-10 text-center text-sm text-stone-400">
+                  <td colSpan={5} className="px-4 py-8 text-center text-sm text-gray-400">
                     暂无任务记录
                   </td>
                 </tr>
               )}
               {tasks.map((task) => (
-                <tr key={task.id} className="border-b border-stone-100 hover:bg-[#faf8f4]/70">
+                <tr key={task.id} className="border-b border-gray-100 hover:bg-gray-50">
                   <td className="px-4 py-3">
                     <input
                       type="checkbox"
                       checked={selectedIds.has(task.id)}
                       onChange={() => toggleSelect(task.id)}
-                      className="rounded border-stone-300"
+                      className="rounded border-gray-300"
                     />
                   </td>
-                  <td className="px-4 py-3 text-xs text-stone-500 whitespace-nowrap tabular-nums">
+                  <td className="px-4 py-3 text-xs text-gray-500 whitespace-nowrap tabular-nums">
                     {formatCnDateTime(task.createdAt)}
                   </td>
-                  <td className="px-4 py-3 font-mono text-xs text-stone-700 whitespace-nowrap">
+                  <td className="px-4 py-3 font-mono text-xs text-gray-700 whitespace-nowrap">
                     {task.taskType}
                   </td>
                   <td className="px-4 py-3 whitespace-nowrap">
                     <span
-                      className={`px-2 py-0.5 rounded-md text-xs font-medium ${
+                      className={`px-2 py-0.5 rounded-full text-xs ${
                         task.status === 'success'
-                          ? 'bg-emerald-50 text-emerald-800'
-                          : 'bg-red-50 text-red-800'
+                          ? 'bg-emerald-100 text-emerald-700'
+                          : 'bg-rose-100 text-rose-700'
                       }`}
                     >
                       {task.status === 'success' ? '成功' : '失败'}
                     </span>
                   </td>
-                  <td className="px-4 py-3 text-stone-700 text-xs leading-relaxed">
-                    {task.message || '-'}
-                  </td>
+                  <td className="px-4 py-3 text-gray-700 text-xs">{task.message || '-'}</td>
                 </tr>
               ))}
             </tbody>

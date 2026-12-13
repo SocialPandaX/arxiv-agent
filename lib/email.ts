@@ -115,8 +115,8 @@ function renderHighlightCardHtml(item: DigestHighlightItem, appUrl: string): str
 
 function renderFooterHtml(modelInfo?: DigestModelInfo, healthSummary?: string): string {
   return `
-    <footer style="margin-top:28px;padding-top:16px;border-top:1px solid #e7e5e4;font-size:12px;color:#78716c;line-height:1.7;">
-      ${healthSummary ? `<p style="margin:0 0 8px;color:#57534e;">${escapeHtml(healthSummary)}</p>` : ''}
+    <footer style="margin-top:28px;padding-top:16px;border-top:1px solid #e2e8f0;font-size:12px;color:#94a3b8;line-height:1.7;">
+      ${healthSummary ? `<p style="margin:0 0 8px;color:#64748b;">${escapeHtml(healthSummary)}</p>` : ''}
       <p style="margin:0;">由 Paperboy 自动生成，仅在重大动态或周报时推送</p>
       ${modelInfo ? `<p style="margin:6px 0 0;">文本模型：${escapeHtml(modelInfo.summaryModel)}</p><p style="margin:2px 0 0;">生图模型：${escapeHtml(modelInfo.imageModel)}</p>` : ''}
     </footer>
@@ -159,7 +159,8 @@ export async function sendMajorAlertEmail(input: {
           <h1 style="margin:0;font-size:22px;color:#0f172a;">${escapeHtml(input.dateLabel)} 发现 ${totalMajor} 条重大动态</h1>
         </div>
         ${input.overview ? `
-        <div style="margin-bottom:20px;padding:14px 16px;background:#ffffff;border-left:4px solid #0f172a;border-radius:6px;font-size:14px;line-height:1.65;color:#334155;">
+        <div style="margin-bottom:20px;padding:16px 18px;background:#ffffff;border:1px solid #e2e8f0;border-radius:10px;font-size:14px;line-height:1.7;color:#334155;">
+          <div style="font-size:11px;font-weight:600;color:#64748b;margin-bottom:6px;letter-spacing:0.04em;">当日总览</div>
           ${escapeHtml(input.overview)}
         </div>` : ''}
         ${input.image ? `<img src="cid:paperboy-digest-image" alt="${escapeHtml(input.image.alt)}" width="632" style="display:block;width:100%;max-width:632px;height:auto;border-radius:10px;margin-bottom:20px;" />` : ''}
@@ -168,8 +169,8 @@ export async function sendMajorAlertEmail(input: {
         <p style="margin:12px 0;padding:10px 14px;background:#fef2f2;border-radius:8px;font-size:13px;color:#991b1b;">
           其余 <strong>${input.overflowCount}</strong> 条重大动态因单封邮件条数上限未展开${digestUrl ? `，<a href="${escapeHtml(digestUrl)}" style="color:#991b1b;font-weight:600;">前往网页查看全部 →</a>` : '，请前往网页查看全部。'}
         </p>` : ''}
-        <p style="margin:18px 0 0;font-size:13px;color:#57534e;line-height:1.6;">
-          <span>${escapeHtml(archiveLine)}</span>${digestUrl ? `<br /><a href="${escapeHtml(digestUrl)}" style="display:inline-block;margin-top:6px;color:#1d4ed8;text-decoration:none;font-weight:500;">前往网页查看完整归档 →</a>` : ''}
+        <p style="margin:18px 0 0;font-size:13px;color:#475569;line-height:1.6;">
+          <span>${escapeHtml(archiveLine)}</span>${digestUrl ? `<br /><a href="${escapeHtml(digestUrl)}" style="display:inline-block;margin-top:6px;color:#2563eb;text-decoration:none;font-weight:500;">前往网页查看完整归档 →</a>` : ''}
         </p>
         ${renderFooterHtml(input.modelInfo)}
       </div>
@@ -251,11 +252,12 @@ export async function sendWeeklyDigestEmail(input: {
     <body style="margin:0;padding:24px;background:#f8fafc;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;color:#0f172a;">
       <div style="max-width:680px;margin:0 auto;">
         <div style="margin-bottom:20px;">
-          <p style="margin:0 0 4px;font-size:12px;font-weight:700;letter-spacing:0.06em;color:#44403c;text-transform:uppercase;">PAPERBOY <span style="margin-left:8px;font-weight:600;letter-spacing:0;">每周精选</span></p>
+          <p style="margin:0 0 4px;font-size:12px;font-weight:700;letter-spacing:0.06em;color:#334155;text-transform:uppercase;">PAPERBOY <span style="margin-left:8px;font-weight:600;letter-spacing:0;">每周精选</span></p>
           <h1 style="margin:0;font-size:22px;color:#0f172a;">${escapeHtml(input.rangeLabel)} 周报汇总</h1>
-          <p style="margin:6px 0 0;font-size:13px;color:#57534e;">本周共收录 ${input.counts.newsTotal} 条资讯、${input.counts.papersTotal} 篇论文${digestUrl ? `<span style="margin-left:12px;"><a href="${escapeHtml(digestUrl)}" style="color:#1d4ed8;text-decoration:none;">在网页查看完整归档 →</a></span>` : ''}</p>
+          <p style="margin:6px 0 0;font-size:13px;color:#64748b;">本周共收录 ${input.counts.newsTotal} 条资讯、${input.counts.papersTotal} 篇论文${digestUrl ? `<span style="margin-left:12px;"><a href="${escapeHtml(digestUrl)}" style="color:#2563eb;text-decoration:none;">在网页查看完整归档 →</a></span>` : ''}</p>
         </div>
-        <div style="margin-bottom:20px;padding:16px 18px;background:#ffffff;border-left:4px solid #0f172a;border-radius:6px;font-size:14px;line-height:1.7;color:#334155;white-space:pre-line;">
+        <div style="margin-bottom:20px;padding:16px 18px;background:#ffffff;border:1px solid #e2e8f0;border-radius:10px;font-size:14px;line-height:1.7;color:#334155;white-space:pre-line;">
+          <div style="font-size:11px;font-weight:600;color:#64748b;margin-bottom:6px;letter-spacing:0.04em;">本周总览</div>
           ${escapeHtml(input.overview)}
         </div>
         ${input.image ? `<img src="cid:paperboy-digest-image" alt="${escapeHtml(input.image.alt)}" width="632" style="display:block;width:100%;max-width:632px;height:auto;border-radius:10px;margin-bottom:20px;" />` : ''}

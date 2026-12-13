@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import { InfoTip } from '@/app/components/ItemControls'
 
 interface Task {
   id: string
@@ -107,7 +108,7 @@ export default function TaskManager() {
   }
 
   async function handleDelete(id: string) {
-    if (!confirm('确定要删除这个任务吗？')) return
+    if (!confirm('确定要删除这个任务？')) return
     await fetch(`/api/tasks/config/${id}`, { method: 'DELETE' })
     reloadTasks()
   }
@@ -127,77 +128,72 @@ export default function TaskManager() {
     reloadTasks()
   }
 
-  if (loading) return <div className="text-sm text-stone-500">加载任务中...</div>
+  if (loading) return <div className="text-sm text-gray-500">加载中...</div>
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div>
-          <h2 className="font-editorial text-lg font-semibold text-stone-950">arXiv 论文追踪任务</h2>
-          <p className="text-xs text-stone-500 mt-0.5">
-            命中重大的论文与周报已统一由全局收件邮箱合并发送，不再按任务单独发信
-          </p>
+      <div className="flex items-center justify-between gap-2">
+        <div className="flex items-center gap-1.5">
+          <h2 className="text-base font-semibold text-gray-900">arXiv 追踪任务</h2>
+          <InfoTip text="命中重大的论文和周报已统一由全局收件邮箱合并发送，不再按任务单独发信。" />
         </div>
         <button
           type="button"
           onClick={startCreate}
-          className="px-4 py-2 bg-stone-900 text-[#faf8f4] rounded-xl hover:bg-stone-800 text-xs font-medium shrink-0"
+          className="px-3.5 py-2 bg-slate-900 text-white rounded-lg hover:bg-slate-800 text-xs font-medium shrink-0"
         >
           + 新建任务
         </button>
       </div>
 
       {tasks.length === 0 ? (
-        <div className="bg-white border border-stone-200 rounded-2xl p-10 text-center text-sm text-stone-500">
-          还没有创建任何任务，点击右上角「新建任务」进行添加
+        <div className="bg-white border border-gray-200 rounded-xl p-8 text-center text-sm text-gray-500">
+          暂无追踪任务
         </div>
       ) : (
         <div className="space-y-3">
           {tasks.map((task) => (
             <div
               key={task.id}
-              className={`bg-white border border-stone-200/90 rounded-2xl p-5 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4 ${
+              className={`bg-white border border-gray-200 rounded-xl p-4 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
                 !task.enabled ? 'opacity-55' : ''
               }`}
             >
-              <div className="flex-1 min-w-0 space-y-1.5">
+              <div className="flex-1 min-w-0 space-y-1">
                 <div className="flex items-center gap-2">
-                  <h3 className="font-semibold text-stone-950">{task.name}</h3>
+                  <h3 className="font-medium text-gray-900">{task.name}</h3>
                   <span
-                    className={`text-[11px] px-2 py-0.5 rounded-md font-medium ${
+                    className={`text-xs px-2 py-0.5 rounded ${
                       task.enabled
-                        ? 'bg-emerald-50 text-emerald-800 border border-emerald-200'
-                        : 'bg-stone-100 text-stone-500'
+                        ? 'bg-emerald-100 text-emerald-700'
+                        : 'bg-gray-100 text-gray-500'
                     }`}
                   >
                     {task.enabled ? '启用' : '禁用'}
                   </span>
                 </div>
-                <p className="text-xs text-stone-600 font-mono truncate">{task.query}</p>
-                <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-stone-400">
-                  <span>最大抓取数量：{task.maxResults}</span>
-                  {task.emailTo && <span>旧备注邮箱：{task.emailTo}</span>}
-                </div>
+                <p className="text-xs text-gray-600 font-mono truncate">{task.query}</p>
+                <p className="text-xs text-gray-400">最大抓取 {task.maxResults} 篇</p>
               </div>
-              <div className="flex items-center gap-2 shrink-0 text-xs font-medium">
+              <div className="flex items-center gap-2 shrink-0 text-sm">
                 <button
                   type="button"
                   onClick={() => handleToggle(task)}
-                  className="px-2.5 py-1.5 rounded-lg border border-stone-200 text-stone-600 hover:bg-stone-100"
+                  className="text-gray-500 hover:text-gray-800 px-2"
                 >
                   {task.enabled ? '禁用' : '启用'}
                 </button>
                 <button
                   type="button"
                   onClick={() => startEdit(task)}
-                  className="px-2.5 py-1.5 rounded-lg border border-stone-200 text-stone-800 hover:bg-stone-100"
+                  className="text-blue-600 hover:text-blue-800 px-2"
                 >
                   编辑
                 </button>
                 <button
                   type="button"
                   onClick={() => handleDelete(task.id)}
-                  className="px-2.5 py-1.5 rounded-lg text-red-700 hover:bg-red-50"
+                  className="text-rose-600 hover:text-rose-800 px-2"
                 >
                   删除
                 </button>
@@ -208,73 +204,58 @@ export default function TaskManager() {
       )}
 
       {showForm && (
-        <div className="fixed inset-0 bg-stone-950/40 backdrop-blur-[1px] flex items-center justify-center z-50 p-4">
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
           <form
             onSubmit={handleSubmit}
-            className="bg-white rounded-2xl shadow-xl border border-stone-200 p-6 w-full max-w-md space-y-4"
+            className="bg-white rounded-xl shadow-xl p-6 w-full max-w-md space-y-4"
           >
-            <h3 className="font-editorial text-lg font-semibold text-stone-950">
+            <h3 className="text-lg font-semibold text-gray-900">
               {editingId ? '编辑任务' : '新建任务'}
             </h3>
 
             <div>
-              <label className="block text-xs font-medium text-stone-700 mb-1">任务名称</label>
+              <label className="block text-xs font-medium text-gray-700 mb-1">任务名称</label>
               <input
                 type="text"
                 value={form.name}
                 onChange={(e) => setForm({ ...form, name: e.target.value })}
-                className="w-full px-3 py-2 text-sm border border-stone-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-stone-800"
+                className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-500"
                 placeholder="AI 论文追踪"
                 required
               />
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-stone-700 mb-1">
-                arXiv 搜索表达式
+              <label className="flex items-center gap-1.5 text-xs font-medium text-gray-700 mb-1">
+                <span>arXiv 搜索表达式</span>
+                <InfoTip text="示例：cat:cs.AI、cat:cs.LG OR cat:cs.CL、all:large language model。" />
               </label>
               <input
                 type="text"
                 value={form.query}
                 onChange={(e) => setForm({ ...form, query: e.target.value })}
-                className="w-full px-3 py-2 text-sm border border-stone-200 rounded-xl font-mono focus:outline-none focus:ring-2 focus:ring-stone-800"
+                className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg font-mono focus:outline-none focus:ring-2 focus:ring-slate-500"
                 placeholder="cat:cs.AI"
                 required
               />
-              <p className="text-xs text-stone-500 mt-1">
-                示例：cat:cs.AI、cat:cs.LG OR cat:cs.CL、all:large language model
-              </p>
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-stone-700 mb-1">最大抓取数量</label>
+              <label className="block text-xs font-medium text-gray-700 mb-1">最大抓取数量</label>
               <input
                 type="number"
                 value={form.maxResults}
                 onChange={(e) => setForm({ ...form, maxResults: e.target.value })}
-                className="w-full px-3 py-2 text-sm border border-stone-200 rounded-xl"
+                className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg"
               />
             </div>
 
-            <div>
-              <label className="block text-xs font-medium text-stone-700 mb-1">
-                备注邮箱（已废弃，可选留空）
-              </label>
-              <input
-                type="email"
-                value={form.emailTo}
-                onChange={(e) => setForm({ ...form, emailTo: e.target.value })}
-                className="w-full px-3 py-2 text-sm border border-stone-200 rounded-xl"
-                placeholder="统一在全局通知设置中配置收件人"
-              />
-            </div>
-
-            <label className="inline-flex items-center gap-2 text-sm text-stone-700 cursor-pointer">
+            <label className="inline-flex items-center gap-2 text-sm text-gray-700 cursor-pointer">
               <input
                 type="checkbox"
                 checked={form.enabled}
                 onChange={(e) => setForm({ ...form, enabled: e.target.checked })}
-                className="rounded border-stone-300"
+                className="rounded border-gray-300"
               />
               启用此任务
             </label>
@@ -286,14 +267,14 @@ export default function TaskManager() {
                   setShowForm(false)
                   setEditingId(null)
                 }}
-                className="flex-1 px-4 py-2 text-sm border border-stone-200 rounded-xl hover:bg-stone-50"
+                className="flex-1 px-4 py-2 text-sm border border-gray-300 rounded-lg hover:bg-gray-50"
               >
                 取消
               </button>
               <button
                 type="submit"
                 disabled={saving}
-                className="flex-1 px-4 py-2 text-sm font-medium bg-stone-900 text-[#faf8f4] rounded-xl hover:bg-stone-800 disabled:opacity-50"
+                className="flex-1 px-4 py-2 text-sm bg-slate-900 text-white rounded-lg hover:bg-slate-800 disabled:opacity-50"
               >
                 {saving ? '保存中...' : '保存'}
               </button>

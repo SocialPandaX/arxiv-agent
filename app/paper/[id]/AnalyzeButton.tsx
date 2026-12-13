@@ -36,16 +36,16 @@ export default function AnalyzeButton({
 
   if (status === 'analyzed') {
     return (
-      <span className="px-4 py-2 bg-emerald-50 text-emerald-800 border border-emerald-200 rounded-xl text-sm font-medium">
-        已完成深度分析
+      <span className="px-4 py-2 bg-green-100 text-green-700 rounded-md text-sm">
+        已分析
       </span>
     )
   }
 
   if (status === 'analyzing') {
     return (
-      <span className="px-4 py-2 bg-amber-50 text-amber-800 border border-amber-200 rounded-xl text-sm font-medium">
-        深度分析中...
+      <span className="px-4 py-2 bg-yellow-100 text-yellow-700 rounded-md text-sm">
+        分析中...
       </span>
     )
   }
@@ -55,7 +55,7 @@ export default function AnalyzeButton({
       type="button"
       onClick={handleAnalyze}
       disabled={loading}
-      className="px-4 py-2 bg-stone-900 text-[#faf8f4] rounded-xl text-sm font-medium hover:bg-stone-800 disabled:opacity-50 transition-colors"
+      className="px-4 py-2 bg-slate-900 text-white rounded-md text-sm hover:bg-slate-800 disabled:opacity-50"
     >
       {loading ? '分析中...' : '深入分析完整论文'}
     </button>
