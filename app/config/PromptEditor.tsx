@@ -50,7 +50,7 @@ const PROMPT_META: Record<string, { label: string; hint: string; rows?: number }
   },
   'analyze-paper': {
     label: '论文 PDF 深度分析提示词',
-    hint: '用于论文详情页点击「深入分析」时的全文解析',
+    hint: '用于论文详情页点击深入分析时的全文解析',
     rows: 6,
   },
 }
@@ -62,13 +62,20 @@ export default function PromptEditor() {
   const [feedback, setFeedback] = useState<{ ok: boolean; text: string } | null>(null)
 
   useEffect(() => {
+    let active = true
     fetch('/api/prompts')
-      .then((r) => r.json())
+      .then((r) => (r.ok ? r.json() : { prompts: [] }))
       .then((data) => {
+        if (!active) return
         setPrompts(data.prompts || [])
         setLoading(false)
       })
-      .catch(() => setLoading(false))
+      .catch(() => {
+        if (active) setLoading(false)
+      })
+    return () => {
+      active = false
+    }
   }, [])
 
   function updateContent(name: string, content: string) {
@@ -93,26 +100,31 @@ export default function PromptEditor() {
     }
   }
 
-  if (loading) return <p className="text-sm text-slate-400">加载中...</p>
+  if (loading) return <p className="text-sm text-stone-400">加载提示词中...</p>
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-4">
       {prompts.map((prompt) => {
         const meta = PROMPT_META[prompt.name]
         return (
-          <div key={prompt.name} className="bg-white border border-slate-200 rounded-xl p-4 space-y-1.5">
+          <div
+            key={prompt.name}
+            className="bg-white border border-stone-200/90 rounded-2xl p-5 shadow-xs space-y-2"
+          >
             <div className="flex items-center justify-between gap-2">
-              <label className="text-sm font-medium text-slate-800">
+              <label className="text-sm font-semibold text-stone-900">
                 {meta?.label || prompt.name}
               </label>
-              <span className="text-[11px] font-mono text-slate-400">{prompt.name}</span>
+              <span className="text-[11px] font-mono px-2 py-0.5 rounded bg-stone-100 text-stone-500">
+                {prompt.name}
+              </span>
             </div>
-            {meta?.hint && <p className="text-xs text-slate-500">{meta.hint}</p>}
+            {meta?.hint && <p className="text-xs text-stone-500">{meta.hint}</p>}
             <textarea
               value={prompt.content}
               onChange={(e) => updateContent(prompt.name, e.target.value)}
               rows={meta?.rows ?? 6}
-              className="w-full px-3 py-2 border border-slate-300 rounded-lg font-mono text-xs leading-relaxed focus:ring-2 focus:ring-slate-500 focus:border-transparent"
+              className="w-full px-3.5 py-2.5 border border-stone-200 rounded-xl bg-[#faf8f4]/60 focus:bg-white font-mono text-xs leading-relaxed focus:outline-none focus:ring-2 focus:ring-stone-800"
             />
           </div>
         )
@@ -120,10 +132,10 @@ export default function PromptEditor() {
 
       {feedback && (
         <div
-          className={`text-sm px-4 py-2 rounded-lg border ${
+          className={`text-sm px-4 py-3 rounded-xl border ${
             feedback.ok
-              ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
-              : 'bg-rose-50 border-rose-200 text-rose-800'
+              ? 'bg-emerald-50 border-emerald-200 text-emerald-900'
+              : 'bg-red-50 border-red-200 text-red-900'
           }`}
         >
           {feedback.text}
@@ -134,7 +146,7 @@ export default function PromptEditor() {
         type="button"
         onClick={handleSave}
         disabled={saving}
-        className="px-5 py-2.5 bg-slate-900 text-white text-sm font-medium rounded-lg hover:bg-slate-800 disabled:opacity-50"
+        className="px-5 py-2.5 bg-stone-900 text-[#faf8f4] text-sm font-medium rounded-xl hover:bg-stone-800 disabled:opacity-50 shadow-xs transition-colors"
       >
         {saving ? '保存中...' : '保存全部提示词'}
       </button>

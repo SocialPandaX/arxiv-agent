@@ -19,6 +19,7 @@ interface PaperRow {
   arxivId: string
   title: string
   authors: string
+  categories: string
   summaryZh: string | null
   publishedAt: string
   status: string
@@ -151,31 +152,31 @@ export default function PapersClient({
   ]
 
   return (
-    <div className="space-y-4">
-      <div className="bg-white border border-slate-200 rounded-xl p-4 shadow-xs space-y-3">
+    <div className="space-y-5">
+      <div className="bg-white border border-stone-200/90 rounded-2xl p-4 shadow-xs space-y-3.5">
         <div className="flex flex-wrap items-center gap-1.5">
           {importanceOptions.map((option) => (
             <button
               key={option.value}
               type="button"
               onClick={() => navigateWith({ importance: option.value || undefined })}
-              className={`px-2.5 py-1 rounded-full text-xs border ${
+              className={`px-3 py-1 rounded-full text-xs border transition-colors ${
                 (filters.importance || '') === option.value
-                  ? 'bg-slate-900 text-white border-slate-900'
-                  : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
+                  ? 'bg-stone-900 text-[#faf8f4] border-stone-900'
+                  : 'bg-white text-stone-600 border-stone-200 hover:bg-stone-100'
               }`}
             >
               {option.label}
             </button>
           ))}
-          <span className="text-slate-300 mx-1">|</span>
+          <span className="w-px h-4 bg-stone-200 mx-1" aria-hidden="true" />
           <button
             type="button"
             onClick={() => navigateWith({ read: filters.read === 'false' ? undefined : 'false' })}
-            className={`px-2.5 py-1 rounded-full text-xs border ${
+            className={`px-3 py-1 rounded-full text-xs border transition-colors ${
               filters.read === 'false'
-                ? 'bg-emerald-700 text-white border-emerald-700'
-                : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
+                ? 'bg-emerald-800 text-white border-emerald-800'
+                : 'bg-white text-stone-600 border-stone-200 hover:bg-stone-100'
             }`}
           >
             仅未读
@@ -185,10 +186,10 @@ export default function PapersClient({
             onClick={() =>
               navigateWith({ starred: filters.starred === 'true' ? undefined : 'true' })
             }
-            className={`px-2.5 py-1 rounded-full text-xs border ${
+            className={`px-3 py-1 rounded-full text-xs border transition-colors ${
               filters.starred === 'true'
                 ? 'bg-amber-600 text-white border-amber-600'
-                : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
+                : 'bg-white text-stone-600 border-stone-200 hover:bg-stone-100'
             }`}
           >
             已收藏
@@ -200,23 +201,23 @@ export default function PapersClient({
             e.preventDefault()
             navigateWith({ q, from, to })
           }}
-          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-2"
+          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-2.5"
         >
           <div className="relative lg:col-span-2">
-            <Search size={14} className="absolute left-3 top-2.5 text-slate-400" />
+            <Search size={14} className="absolute left-3 top-2.5 text-stone-400" />
             <input
               type="text"
               value={q}
               onChange={(e) => setQ(e.target.value)}
               placeholder="搜索标题、作者、arXiv ID 或摘要..."
-              className="w-full pl-8 pr-3 py-1.5 text-xs border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-500"
+              className="w-full pl-8 pr-3 py-2 text-xs border border-stone-200 rounded-xl bg-[#faf8f4]/70 focus:bg-white focus:outline-none focus:ring-2 focus:ring-stone-800"
             />
           </div>
 
           <select
             value={filters.status || ''}
             onChange={(e) => navigateWith({ status: e.target.value || undefined })}
-            className="px-2.5 py-1.5 text-xs border border-slate-200 rounded-lg bg-white"
+            className="px-3 py-2 text-xs border border-stone-200 rounded-xl bg-white"
           >
             {statusOptions.map((opt) => (
               <option key={opt.value} value={opt.value}>
@@ -229,19 +230,19 @@ export default function PapersClient({
             type="date"
             value={from}
             onChange={(e) => setFrom(e.target.value)}
-            className="px-2.5 py-1.5 text-xs border border-slate-200 rounded-lg"
+            className="px-3 py-2 text-xs border border-stone-200 rounded-xl bg-white"
           />
 
-          <div className="flex gap-1.5 lg:col-span-2">
+          <div className="flex gap-2 lg:col-span-2">
             <input
               type="date"
               value={to}
               onChange={(e) => setTo(e.target.value)}
-              className="flex-1 min-w-0 px-2.5 py-1.5 text-xs border border-slate-200 rounded-lg"
+              className="flex-1 min-w-0 px-3 py-2 text-xs border border-stone-200 rounded-xl bg-white"
             />
             <button
               type="submit"
-              className="px-3 py-1.5 text-xs bg-slate-900 text-white rounded-lg hover:bg-slate-800 shrink-0"
+              className="px-3.5 py-2 text-xs font-medium bg-stone-900 text-[#faf8f4] rounded-xl hover:bg-stone-800 shrink-0"
             >
               查询
             </button>
@@ -250,42 +251,52 @@ export default function PapersClient({
       </div>
 
       {selectedIds.size > 0 && (
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2.5">
           <BatchActions selectedIds={Array.from(selectedIds)} onDone={() => window.location.reload()} />
           <button
             type="button"
             onClick={handleBatchMarkRead}
-            className="px-3 py-1.5 text-sm bg-emerald-700 text-white rounded hover:bg-emerald-800"
+            className="px-3.5 py-2 text-xs font-medium bg-emerald-800 text-white rounded-xl hover:bg-emerald-900 transition-colors"
           >
             批量标为已读
           </button>
         </div>
       )}
 
-      <div className="bg-white border border-slate-200 rounded-xl shadow-xs overflow-hidden">
+      <div className="bg-white border border-stone-200/90 rounded-2xl shadow-xs overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
-            <thead className="bg-slate-50 border-b border-slate-200">
+            <thead className="bg-[#faf8f4] border-b border-stone-200">
               <tr>
-                <th className="text-left px-4 py-3 w-10">
+                <th className="text-left px-4 py-3.5 w-10">
                   <input
                     type="checkbox"
                     checked={isAllSelected}
                     onChange={toggleSelectAll}
-                    className="rounded border-slate-300"
+                    className="rounded border-stone-300"
                   />
                 </th>
-                <th className="text-left px-4 py-3 font-medium text-slate-700 whitespace-nowrap">重要度</th>
-                <th className="text-left px-4 py-3 font-medium text-slate-700 min-w-[260px]">标题与依据</th>
-                <th className="text-left px-4 py-3 font-medium text-slate-700 whitespace-nowrap">日期</th>
-                <th className="text-left px-4 py-3 font-medium text-slate-700 whitespace-nowrap">状态</th>
-                <th className="text-left px-4 py-3 font-medium text-slate-700 whitespace-nowrap">操作</th>
+                <th className="text-left px-4 py-3.5 text-xs font-semibold text-stone-600 whitespace-nowrap">
+                  重要度
+                </th>
+                <th className="text-left px-4 py-3.5 text-xs font-semibold text-stone-600 min-w-[280px]">
+                  论文与判定依据
+                </th>
+                <th className="text-left px-4 py-3.5 text-xs font-semibold text-stone-600 whitespace-nowrap">
+                  日期
+                </th>
+                <th className="text-left px-4 py-3.5 text-xs font-semibold text-stone-600 whitespace-nowrap">
+                  状态
+                </th>
+                <th className="text-left px-4 py-3.5 text-xs font-semibold text-stone-600 whitespace-nowrap">
+                  操作
+                </th>
               </tr>
             </thead>
             <tbody>
               {papers.length === 0 && (
                 <tr>
-                  <td colSpan={6} className="px-4 py-10 text-center text-slate-400">
+                  <td colSpan={6} className="px-4 py-12 text-center text-sm text-stone-400">
                     暂无符合条件的论文
                   </td>
                 </tr>
@@ -293,47 +304,56 @@ export default function PapersClient({
               {papers.map((paper) => (
                 <tr
                   key={paper.id}
-                  className={`border-b border-slate-100 hover:bg-slate-50 ${
-                    paper.isRead ? 'opacity-65' : ''
+                  className={`border-b border-stone-100 hover:bg-[#faf8f4]/70 transition-colors ${
+                    paper.isRead ? 'opacity-60' : ''
                   }`}
                 >
-                  <td className="px-4 py-3 align-top">
+                  <td className="px-4 py-3.5 align-top">
                     <input
                       type="checkbox"
                       checked={selectedIds.has(paper.arxivId)}
                       onChange={() => toggleSelect(paper.arxivId)}
-                      className="rounded border-slate-300 mt-1"
+                      className="rounded border-stone-300 mt-1"
                     />
                   </td>
-                  <td className="px-4 py-3 align-top whitespace-nowrap">
+                  <td className="px-4 py-3.5 align-top whitespace-nowrap">
                     <ImportanceBadge
                       aiImportance={paper.aiImportance}
                       importanceOverride={paper.importanceOverride}
                       rule={paper.importanceRule}
                     />
                   </td>
-                  <td className="px-4 py-3 align-top min-w-0 space-y-1">
+                  <td className="px-4 py-3.5 align-top min-w-0 space-y-1.5">
                     <Link
                       href={`/paper/${paper.arxivId}`}
-                      className="font-medium text-slate-900 hover:text-blue-700 line-clamp-2 block"
+                      className="font-semibold text-stone-950 hover:text-stone-600 line-clamp-2 block leading-snug"
                     >
                       {paper.title}
                     </Link>
-                    <p className="text-xs text-slate-400 truncate max-w-xl">{paper.authors}</p>
+                    <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-stone-400">
+                      <span className="truncate max-w-md text-stone-500">{paper.authors}</span>
+                      {paper.categories && (
+                        <span className="font-mono text-[11px] px-1.5 py-0.5 rounded bg-stone-100 text-stone-600">
+                          {paper.categories.split(',')[0].trim()}
+                        </span>
+                      )}
+                    </div>
                     {paper.importanceReason && (
-                      <p className="text-xs text-slate-500 line-clamp-1">{paper.importanceReason}</p>
+                      <p className="text-xs text-stone-500 line-clamp-1">{paper.importanceReason}</p>
                     )}
                     {paper.overrideNote && (
-                      <p className="text-xs text-amber-800 line-clamp-1">纠偏：{paper.overrideNote}</p>
+                      <p className="text-xs text-amber-800 line-clamp-1">
+                        人工纠偏：{paper.overrideNote}
+                      </p>
                     )}
                   </td>
-                  <td className="px-4 py-3 align-top text-xs text-slate-500 whitespace-nowrap">
+                  <td className="px-4 py-3.5 align-top text-xs text-stone-500 whitespace-nowrap tabular-nums">
                     {formatCnDate(paper.publishedAt)}
                   </td>
-                  <td className="px-4 py-3 align-top whitespace-nowrap">
+                  <td className="px-4 py-3.5 align-top whitespace-nowrap">
                     <StatusBadge status={paper.status} />
                   </td>
-                  <td className="px-4 py-3 align-top whitespace-nowrap">
+                  <td className="px-4 py-3.5 align-top whitespace-nowrap">
                     <div className="flex items-center gap-1.5">
                       <ImportanceOverrideButton
                         aiImportance={paper.aiImportance}
@@ -364,12 +384,12 @@ export default function PapersClient({
 
 function StatusBadge({ status }: { status: string }) {
   const styles: Record<string, string> = {
-    new: 'bg-slate-100 text-slate-700',
-    pending: 'bg-rose-100 text-rose-700',
-    summarized: 'bg-blue-100 text-blue-700',
-    notified: 'bg-emerald-100 text-emerald-700',
-    analyzing: 'bg-amber-100 text-amber-700',
-    analyzed: 'bg-purple-100 text-purple-700',
+    new: 'bg-stone-100 text-stone-700',
+    pending: 'bg-red-50 text-red-700',
+    summarized: 'bg-sky-50 text-sky-800',
+    notified: 'bg-emerald-50 text-emerald-800',
+    analyzing: 'bg-amber-50 text-amber-800',
+    analyzed: 'bg-indigo-50 text-indigo-800',
   }
   const labels: Record<string, string> = {
     new: '新论文',
@@ -380,7 +400,11 @@ function StatusBadge({ status }: { status: string }) {
     analyzed: '已分析',
   }
   return (
-    <span className={`px-2 py-0.5 rounded-full text-xs whitespace-nowrap ${styles[status] || styles.new}`}>
+    <span
+      className={`px-2 py-0.5 rounded-md text-xs font-medium whitespace-nowrap ${
+        styles[status] || styles.new
+      }`}
+    >
       {labels[status] || status}
     </span>
   )

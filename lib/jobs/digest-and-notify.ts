@@ -79,7 +79,7 @@ function mapPaperToHighlight(paper: {
     arxivId: paper.arxivId,
     title: paper.title,
     summary: paper.summaryZh || paper.summary.slice(0, 260),
-    sourceLabel: `${shortAuthors}${paper.categories ? ` · ${paper.categories.split(',')[0]}` : ''}`,
+    sourceLabel: `${shortAuthors}${paper.categories ? ` (${paper.categories.split(',')[0].trim()})` : ''}`,
     url: `https://arxiv.org/abs/${paper.arxivId}`,
     publishedAt: paper.publishedAt.toISOString(),
     importance: effectiveImportance(paper),
@@ -130,8 +130,8 @@ export async function generatePeriodDigest(options: PeriodDigestOptions) {
   const rangeLabel = `${startLabel}–${endLabel}`
   const title =
     options.type === 'weekly'
-      ? `周报汇总 · ${rangeLabel}`
-      : `阶段补课简报 · ${rangeLabel}`
+      ? `周报汇总 ${rangeLabel}`
+      : `阶段补课简报 ${rangeLabel}`
 
   const healthSummary =
     options.type === 'weekly'
@@ -414,7 +414,7 @@ export async function runDailyDigestAndNotify(options?: {
           const created = await tx.digest.create({
             data: {
               type: 'daily',
-              title: `每日综合简报 · ${beijing.isoDate}`,
+              title: `每日综合简报 ${beijing.isoDate}`,
               periodStart,
               periodEnd: now,
               overview,

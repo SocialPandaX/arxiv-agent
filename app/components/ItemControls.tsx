@@ -12,15 +12,20 @@ const LABELS: Record<UiImportance, string> = {
 }
 
 const STYLES: Record<UiImportance, string> = {
-  major: 'bg-rose-100 text-rose-800 border-rose-200',
-  notable: 'bg-sky-100 text-sky-800 border-sky-200',
-  normal: 'bg-slate-100 text-slate-600 border-slate-200',
+  major: 'bg-red-50 text-red-800 border-red-200/90',
+  notable: 'bg-sky-50 text-sky-800 border-sky-200/90',
+  normal: 'bg-stone-100 text-stone-600 border-stone-200/90',
 }
 
 export function resolveUiImportance(ai: string, override?: string | null): UiImportance {
   const val = (override || ai || 'normal').toLowerCase()
   if (val === 'major' || val === 'notable') return val
   return 'normal'
+}
+
+/** 清洗旧版数据库记录中可能残留的中点分隔符，保证展示层完全无中点。 */
+export function cleanLegacyDisplayText(text: string): string {
+  return text.replace(/\s*\u00b7\s*/g, ' ').replace(/\s{2,}/g, ' ').trim()
 }
 
 export function formatCnDate(iso: string): string {
@@ -59,16 +64,24 @@ export function ImportanceBadge({
   const level = resolveUiImportance(aiImportance, importanceOverride)
   const isOverridden = Boolean(importanceOverride)
   return (
-    <span className="inline-flex items-center gap-1 flex-wrap">
+    <span className="inline-flex items-center gap-1.5 flex-wrap">
       <span
-        className={`inline-flex items-center gap-1 px-2 py-0.5 text-xs font-medium rounded-full border ${STYLES[level]}`}
-        title={isOverridden ? `已人工纠正（AI 原判：${LABELS[resolveUiImportance(aiImportance)]}）` : 'AI 判定'}
+        className={`inline-flex items-center px-2 py-0.5 text-[11px] font-semibold tracking-wide rounded-md border ${STYLES[level]}`}
+        title={
+          isOverridden
+            ? `已人工纠正（AI 原判：${LABELS[resolveUiImportance(aiImportance)]}）`
+            : 'AI 判定'
+        }
       >
         {LABELS[level]}
-        {isOverridden && <span className="text-[10px] opacity-75">·已纠偏</span>}
       </span>
+      {isOverridden && (
+        <span className="px-1.5 py-0.5 text-[10px] font-medium rounded-md bg-amber-50 text-amber-800 border border-amber-200/80">
+          已纠偏
+        </span>
+      )}
       {level === 'major' && rule && !isOverridden && (
-        <span className="px-1.5 py-0.5 text-[11px] rounded bg-amber-50 text-amber-800 border border-amber-200">
+        <span className="px-1.5 py-0.5 text-[10px] font-mono font-medium rounded-md bg-amber-50 text-amber-900 border border-amber-200/80">
           {rule}
         </span>
       )}
@@ -96,10 +109,10 @@ export function ReadStarButtons({
         disabled={disabled}
         onClick={onToggleRead}
         title={isRead ? '标为未读' : '标为已读'}
-        className={`p-1.5 rounded-md border text-xs transition-colors disabled:opacity-50 ${
+        className={`p-1.5 rounded-lg border text-xs transition-colors disabled:opacity-50 ${
           isRead
             ? 'bg-emerald-50 border-emerald-200 text-emerald-700 hover:bg-emerald-100'
-            : 'bg-white border-slate-200 text-slate-500 hover:bg-slate-100 hover:text-slate-800'
+            : 'bg-white border-stone-200 text-stone-400 hover:bg-stone-100 hover:text-stone-800'
         }`}
       >
         {isRead ? <Check size={14} /> : <Circle size={14} />}
@@ -109,10 +122,10 @@ export function ReadStarButtons({
         disabled={disabled}
         onClick={onToggleStar}
         title={isStarred ? '取消收藏' : '收藏'}
-        className={`p-1.5 rounded-md border text-xs transition-colors disabled:opacity-50 ${
+        className={`p-1.5 rounded-lg border text-xs transition-colors disabled:opacity-50 ${
           isStarred
             ? 'bg-amber-50 border-amber-200 text-amber-600 hover:bg-amber-100'
-            : 'bg-white border-slate-200 text-slate-400 hover:bg-slate-100 hover:text-amber-600'
+            : 'bg-white border-stone-200 text-stone-400 hover:bg-stone-100 hover:text-amber-600'
         }`}
       >
         <Star size={14} className={isStarred ? 'fill-amber-500' : ''} />
@@ -160,8 +173,8 @@ export function ImportanceOverrideButton({
       <button
         type="button"
         onClick={handleOpen}
-        title="调整重要度（用于校准 AI）"
-        className="inline-flex items-center gap-1 px-2 py-1 rounded-md border border-slate-200 bg-white text-xs text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+        title="调整重要度并用于校准后续 AI 分级"
+        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-stone-200 bg-white text-xs text-stone-600 hover:bg-stone-100 hover:text-stone-950 transition-colors"
       >
         <SlidersHorizontal size={12} />
         调级
@@ -169,27 +182,27 @@ export function ImportanceOverrideButton({
 
       {open && (
         <div
-          className="fixed inset-0 bg-black/40 flex items-center justify-center z-50 p-4"
+          className="fixed inset-0 bg-stone-950/35 backdrop-blur-[1px] flex items-center justify-center z-50 p-4"
           onClick={() => !saving && setOpen(false)}
         >
           <div
-            className="bg-white rounded-xl shadow-xl border border-slate-200 w-full max-w-sm p-5 space-y-4"
+            className="bg-white rounded-2xl shadow-xl border border-stone-200 w-full max-w-sm p-6 space-y-4"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between">
-              <h3 className="text-sm font-semibold text-slate-900">调整重要度 / AI 纠偏</h3>
+              <h3 className="text-sm font-semibold text-stone-900">调整重要度与 AI 纠偏</h3>
               <button
                 type="button"
                 onClick={() => setOpen(false)}
-                className="text-slate-400 hover:text-slate-700"
+                className="text-stone-400 hover:text-stone-700 p-1 rounded-lg hover:bg-stone-100"
               >
                 <X size={16} />
               </button>
             </div>
 
-            <p className="text-xs text-slate-500">
-              AI 原始判定：<strong>{LABELS[resolveUiImportance(aiImportance)]}</strong>
-              。手动纠正后（若配置页开启校准）将作为近期示例喂给后续分级。
+            <p className="text-xs text-stone-500 leading-relaxed">
+              AI 原始判定为 <strong className="text-stone-800">{LABELS[resolveUiImportance(aiImportance)]}</strong>。
+              手动纠正后，系统会自动抽取近期纠偏样本作为后续分级参考。
             </p>
 
             <div className="grid grid-cols-4 gap-1.5">
@@ -198,20 +211,20 @@ export function ImportanceOverrideButton({
                   key={opt}
                   type="button"
                   onClick={() => setChoice(opt)}
-                  className={`py-1.5 px-2 rounded-lg text-xs font-medium border transition-colors ${
+                  className={`py-2 px-2 rounded-lg text-xs font-medium border transition-colors ${
                     choice === opt
-                      ? 'bg-slate-900 text-white border-slate-900'
-                      : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
+                      ? 'bg-stone-900 text-[#faf8f4] border-stone-900'
+                      : 'bg-white text-stone-700 border-stone-200 hover:bg-stone-50'
                   }`}
                 >
-                  {opt === 'auto' ? '恢复AI' : LABELS[opt]}
+                  {opt === 'auto' ? '恢复 AI' : LABELS[opt]}
                 </button>
               ))}
             </div>
 
             {choice !== 'auto' && (
               <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">
+                <label className="block text-xs font-medium text-stone-700 mb-1.5">
                   纠偏备注（可选）
                 </label>
                 <input
@@ -220,7 +233,7 @@ export function ImportanceOverrideButton({
                   onChange={(e) => setNote(e.target.value)}
                   maxLength={200}
                   placeholder="例如：只是小版本微调，不算重大发布"
-                  className="w-full px-3 py-1.5 text-xs border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-500"
+                  className="w-full px-3 py-2 text-xs border border-stone-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-stone-800"
                 />
               </div>
             )}
@@ -230,7 +243,7 @@ export function ImportanceOverrideButton({
                 type="button"
                 disabled={saving}
                 onClick={() => setOpen(false)}
-                className="px-3 py-1.5 text-xs border border-slate-200 rounded-lg text-slate-700 hover:bg-slate-50"
+                className="px-3.5 py-2 text-xs border border-stone-200 rounded-lg text-stone-700 hover:bg-stone-50"
               >
                 取消
               </button>
@@ -238,7 +251,7 @@ export function ImportanceOverrideButton({
                 type="button"
                 disabled={saving}
                 onClick={handleSubmit}
-                className="px-3 py-1.5 text-xs bg-slate-900 text-white rounded-lg hover:bg-slate-800 disabled:opacity-50"
+                className="px-4 py-2 text-xs font-medium bg-stone-900 text-[#faf8f4] rounded-lg hover:bg-stone-800 disabled:opacity-50"
               >
                 {saving ? '保存中...' : '保存'}
               </button>

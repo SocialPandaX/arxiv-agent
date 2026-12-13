@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { Trash2 } from 'lucide-react'
 
 export default function DeleteButton({ arxivId }: { arxivId: string }) {
   const [deleting, setDeleting] = useState(false)
@@ -10,7 +11,7 @@ export default function DeleteButton({ arxivId }: { arxivId: string }) {
 
     setDeleting(true)
     try {
-      const res = await fetch(`/api/papers/${arxivId}`, {
+      const res = await fetch(`/api/papers/${encodeURIComponent(arxivId)}`, {
         method: 'DELETE',
       })
 
@@ -28,12 +29,13 @@ export default function DeleteButton({ arxivId }: { arxivId: string }) {
 
   return (
     <button
+      type="button"
       onClick={handleDelete}
       disabled={deleting}
-      className="text-red-600 hover:text-red-800 text-sm disabled:opacity-50"
+      title="删除论文"
+      className="p-1.5 text-stone-400 hover:text-red-700 rounded-lg transition-colors disabled:opacity-50"
     >
-      {deleting ? '删除中...' : '删除'}
+      <Trash2 size={14} />
     </button>
   )
 }
-

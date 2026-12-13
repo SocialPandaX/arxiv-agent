@@ -133,7 +133,7 @@ export default async function BriefingHomePage({
         arxivId: p.arxivId,
         title: p.title,
         summary: p.summaryZh || p.summary.slice(0, 260),
-        sourceLabel: `${p.authors.split(',').slice(0, 3).join(', ')}${p.categories ? ` · ${p.categories.split(',')[0]}` : ''}`,
+        sourceLabel: `${p.authors.split(',').slice(0, 3).join(', ')}${p.categories ? ` (${p.categories.split(',')[0].trim()})` : ''}`,
         url: `https://arxiv.org/abs/${p.arxivId}`,
         publishedAt: p.publishedAt.toISOString(),
         aiImportance: p.aiImportance,

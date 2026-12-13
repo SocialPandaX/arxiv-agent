@@ -36,12 +36,14 @@ export default async function TasksPage() {
 
   return (
     <div className="space-y-6 max-w-6xl mx-auto">
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight text-slate-900">任务与运行状态</h1>
-        <p className="text-sm text-slate-500 mt-0.5">
-          监控错峰 Cron 健康状态（单环节连续失败 2 次自动发异常提醒邮件），并支持按步骤手动触发
+      <header className="pb-5 border-b border-stone-200/90">
+        <h1 className="font-editorial text-3xl font-bold tracking-tight text-stone-950">
+          任务与运行状态
+        </h1>
+        <p className="text-sm text-stone-500 mt-1">
+          监控错峰 Cron 健康状态（单环节连续失败 2 次自动发异常提醒邮件），支持按步骤手动触发
         </p>
-      </div>
+      </header>
 
       <TasksClient tasks={serializedLogs} healthCards={healthCards} />
     </div>

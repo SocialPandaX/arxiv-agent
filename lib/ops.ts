@@ -121,5 +121,5 @@ export async function buildWeeklyHealthSummary(since: Date, until: Date): Promis
   const rss = tally(['rss-check'])
   const digest = tally(['digest-and-notify'])
 
-  return `运行健康摘要：论文抓取 成功 ${arxiv.ok} / 失败 ${arxiv.fail} · RSS 抓取 成功 ${rss.ok} / 失败 ${rss.fail} · 简报汇总 成功 ${digest.ok} / 失败 ${digest.fail}`
+  return `运行健康摘要：论文抓取成功 ${arxiv.ok} / 失败 ${arxiv.fail}；RSS 抓取成功 ${rss.ok} / 失败 ${rss.fail}；简报汇总成功 ${digest.ok} / 失败 ${digest.fail}`
 }

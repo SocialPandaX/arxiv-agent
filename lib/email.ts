@@ -115,10 +115,10 @@ function renderHighlightCardHtml(item: DigestHighlightItem, appUrl: string): str
 
 function renderFooterHtml(modelInfo?: DigestModelInfo, healthSummary?: string): string {
   return `
-    <footer style="margin-top:28px;padding-top:16px;border-top:1px solid #e2e8f0;font-size:12px;color:#94a3b8;line-height:1.6;">
-      ${healthSummary ? `<p style="margin:0 0 8px;color:#64748b;">${escapeHtml(healthSummary)}</p>` : ''}
-      <p style="margin:0;">由 Paperboy 自动生成 · 仅在重大动态或周报时推送</p>
-      ${modelInfo ? `<p style="margin:4px 0 0;">文本模型：${escapeHtml(modelInfo.summaryModel)} · 生图模型：${escapeHtml(modelInfo.imageModel)}</p>` : ''}
+    <footer style="margin-top:28px;padding-top:16px;border-top:1px solid #e7e5e4;font-size:12px;color:#78716c;line-height:1.7;">
+      ${healthSummary ? `<p style="margin:0 0 8px;color:#57534e;">${escapeHtml(healthSummary)}</p>` : ''}
+      <p style="margin:0;">由 Paperboy 自动生成，仅在重大动态或周报时推送</p>
+      ${modelInfo ? `<p style="margin:6px 0 0;">文本模型：${escapeHtml(modelInfo.summaryModel)}</p><p style="margin:2px 0 0;">生图模型：${escapeHtml(modelInfo.imageModel)}</p>` : ''}
     </footer>
   `
 }
@@ -145,7 +145,7 @@ export async function sendMajorAlertEmail(input: {
   const totalMajor = input.featuredMajor.length + input.overflowCount
   const appUrl = getAppBaseUrl()
   const digestUrl = appUrl ? `${appUrl}/?digest=${encodeURIComponent(input.digestId)}` : ''
-  const subject = `[Paperboy 重大] ${input.dateLabel} · ${totalMajor} 条重要动态`
+  const subject = `[Paperboy 重大] ${input.dateLabel}（${totalMajor} 条重要动态）`
 
   const archiveLine = `今日另归档 ${input.otherNewsCount} 条资讯、${input.otherPapersCount} 篇论文（含 ${input.notableCount} 条值得关注）`
   const html = `
@@ -155,7 +155,7 @@ export async function sendMajorAlertEmail(input: {
     <body style="margin:0;padding:24px;background:#f8fafc;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;color:#0f172a;">
       <div style="max-width:680px;margin:0 auto;">
         <div style="margin-bottom:20px;">
-          <p style="margin:0 0 4px;font-size:12px;font-weight:700;letter-spacing:0.06em;color:#b91c1c;text-transform:uppercase;">PAPERBOY · 重大提醒</p>
+          <p style="margin:0 0 4px;font-size:12px;font-weight:700;letter-spacing:0.06em;color:#b91c1c;text-transform:uppercase;">PAPERBOY <span style="margin-left:8px;font-weight:600;letter-spacing:0;">重大提醒</span></p>
           <h1 style="margin:0;font-size:22px;color:#0f172a;">${escapeHtml(input.dateLabel)} 发现 ${totalMajor} 条重大动态</h1>
         </div>
         ${input.overview ? `
@@ -168,8 +168,8 @@ export async function sendMajorAlertEmail(input: {
         <p style="margin:12px 0;padding:10px 14px;background:#fef2f2;border-radius:8px;font-size:13px;color:#991b1b;">
           其余 <strong>${input.overflowCount}</strong> 条重大动态因单封邮件条数上限未展开${digestUrl ? `，<a href="${escapeHtml(digestUrl)}" style="color:#991b1b;font-weight:600;">前往网页查看全部 →</a>` : '，请前往网页查看全部。'}
         </p>` : ''}
-        <p style="margin:18px 0 0;font-size:13px;color:#475569;">
-          ${escapeHtml(archiveLine)}${digestUrl ? ` · <a href="${escapeHtml(digestUrl)}" style="color:#2563eb;text-decoration:none;">前往网页查看 →</a>` : ''}
+        <p style="margin:18px 0 0;font-size:13px;color:#57534e;line-height:1.6;">
+          <span>${escapeHtml(archiveLine)}</span>${digestUrl ? `<br /><a href="${escapeHtml(digestUrl)}" style="display:inline-block;margin-top:6px;color:#1d4ed8;text-decoration:none;font-weight:500;">前往网页查看完整归档 →</a>` : ''}
         </p>
         ${renderFooterHtml(input.modelInfo)}
       </div>
@@ -192,7 +192,7 @@ export async function sendMajorAlertEmail(input: {
     input.overflowCount > 0 ? `\n其余 ${input.overflowCount} 条重大动态请前往网页查看。` : '',
     `\n${archiveLine}${digestUrl ? `：${digestUrl}` : ''}`,
     input.modelInfo
-      ? `\n文本模型：${input.modelInfo.summaryModel} · 生图模型：${input.modelInfo.imageModel}`
+      ? `\n文本模型：${input.modelInfo.summaryModel}\n生图模型：${input.modelInfo.imageModel}`
       : '',
   ].filter(Boolean)
 
@@ -251,9 +251,9 @@ export async function sendWeeklyDigestEmail(input: {
     <body style="margin:0;padding:24px;background:#f8fafc;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;color:#0f172a;">
       <div style="max-width:680px;margin:0 auto;">
         <div style="margin-bottom:20px;">
-          <p style="margin:0 0 4px;font-size:12px;font-weight:700;letter-spacing:0.06em;color:#334155;text-transform:uppercase;">PAPERBOY · 每周精选</p>
+          <p style="margin:0 0 4px;font-size:12px;font-weight:700;letter-spacing:0.06em;color:#44403c;text-transform:uppercase;">PAPERBOY <span style="margin-left:8px;font-weight:600;letter-spacing:0;">每周精选</span></p>
           <h1 style="margin:0;font-size:22px;color:#0f172a;">${escapeHtml(input.rangeLabel)} 周报汇总</h1>
-          <p style="margin:6px 0 0;font-size:13px;color:#64748b;">本周共收录 ${input.counts.newsTotal} 条资讯、${input.counts.papersTotal} 篇论文${digestUrl ? ` · <a href="${escapeHtml(digestUrl)}" style="color:#2563eb;text-decoration:none;">在网页查看完整归档 →</a>` : ''}</p>
+          <p style="margin:6px 0 0;font-size:13px;color:#57534e;">本周共收录 ${input.counts.newsTotal} 条资讯、${input.counts.papersTotal} 篇论文${digestUrl ? `<span style="margin-left:12px;"><a href="${escapeHtml(digestUrl)}" style="color:#1d4ed8;text-decoration:none;">在网页查看完整归档 →</a></span>` : ''}</p>
         </div>
         <div style="margin-bottom:20px;padding:16px 18px;background:#ffffff;border-left:4px solid #0f172a;border-radius:6px;font-size:14px;line-height:1.7;color:#334155;white-space:pre-line;">
           ${escapeHtml(input.overview)}
@@ -328,7 +328,7 @@ export async function sendFailureAlertEmail(input: {
     <head><meta charset="UTF-8"><title>${escapeHtml(subject)}</title></head>
     <body style="margin:0;padding:24px;background:#f8fafc;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;color:#0f172a;">
       <div style="max-width:600px;margin:0 auto;background:#ffffff;border:1px solid #fecaca;border-radius:10px;padding:24px;">
-        <p style="margin:0 0 6px;font-size:12px;font-weight:700;color:#b91c1c;">PAPERBOY · 运维异常提醒</p>
+        <p style="margin:0 0 6px;font-size:12px;font-weight:700;letter-spacing:0.06em;color:#b91c1c;">PAPERBOY <span style="margin-left:8px;letter-spacing:0;">运维异常提醒</span></p>
         <h1 style="margin:0 0 12px;font-size:20px;">${escapeHtml(input.jobLabel)}（${escapeHtml(input.jobKey)}）连续失败 ${input.consecutiveFailures} 次</h1>
         <p style="margin:0 0 12px;font-size:14px;color:#334155;">最近一次错误信息：</p>
         <pre style="margin:0 0 16px;padding:12px;background:#fef2f2;border-radius:6px;font-size:13px;color:#991b1b;white-space:pre-wrap;word-break:break-word;">${escapeHtml(input.errorMessage)}</pre>

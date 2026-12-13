@@ -10,14 +10,12 @@ import 'highlight.js/styles/github.css'
 
 export default function MarkdownContent({ content }: { content: string }) {
   return (
-    <div className="prose prose-slate max-w-none">
+    <div className="prose prose-stone max-w-none prose-headings:font-editorial">
       <ReactMarkdown
         remarkPlugins={[remarkGfm, remarkMath]}
         rehypePlugins={[rehypeKatex, rehypeHighlight]}
         components={{
-          a: ({ node, ...props }) => (
-            <a target="_blank" rel="noopener noreferrer" {...props} />
-          ),
+          a: ({ ...props }) => <a target="_blank" rel="noopener noreferrer" {...props} />,
         }}
       >
         {content}

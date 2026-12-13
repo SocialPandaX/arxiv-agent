@@ -2,7 +2,13 @@
 
 import { useState } from 'react'
 
-export default function BatchActions({ selectedIds, onDone }: { selectedIds: string[]; onDone: () => void }) {
+export default function BatchActions({
+  selectedIds,
+  onDone,
+}: {
+  selectedIds: string[]
+  onDone: () => void
+}) {
   const [loading, setLoading] = useState<string | null>(null)
 
   async function handleBatchDelete() {
@@ -55,21 +61,21 @@ export default function BatchActions({ selectedIds, onDone }: { selectedIds: str
   if (selectedIds.length === 0) return null
 
   return (
-    <div className="flex items-center gap-3 bg-blue-50 border border-blue-200 rounded-lg px-4 py-3">
-      <span className="text-sm text-blue-700 font-medium">
-        已选择 {selectedIds.length} 篇
-      </span>
+    <div className="flex flex-wrap items-center gap-2.5 bg-[#f3efe7] border border-stone-200 rounded-xl px-4 py-2.5">
+      <span className="text-xs text-stone-700 font-medium">已选择 {selectedIds.length} 篇</span>
       <button
+        type="button"
         onClick={handleBatchDelete}
         disabled={loading !== null}
-        className="px-3 py-1.5 text-sm bg-red-600 text-white rounded hover:bg-red-700 disabled:opacity-50"
+        className="px-3 py-1.5 text-xs font-medium bg-red-700 text-white rounded-lg hover:bg-red-800 disabled:opacity-50"
       >
         {loading === 'delete' ? '删除中...' : '批量删除'}
       </button>
       <button
+        type="button"
         onClick={handleBatchAnalyze}
         disabled={loading !== null}
-        className="px-3 py-1.5 text-sm bg-slate-900 text-white rounded hover:bg-slate-700 disabled:opacity-50"
+        className="px-3 py-1.5 text-xs font-medium bg-stone-900 text-[#faf8f4] rounded-lg hover:bg-stone-800 disabled:opacity-50"
       >
         {loading === 'analyze' ? '提交中...' : '批量分析'}
       </button>

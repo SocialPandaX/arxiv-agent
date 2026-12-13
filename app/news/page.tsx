@@ -51,12 +51,12 @@ export default async function NewsPage() {
 
   return (
     <div className="space-y-6 max-w-6xl mx-auto">
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight text-slate-900">资讯库</h1>
-        <p className="text-sm text-slate-500 mt-0.5">
-          浏览从 RSS 拆解出的独立事件，或切换至「按期号回看」整期阅读
+      <header className="pb-5 border-b border-stone-200/90">
+        <h1 className="font-editorial text-3xl font-bold tracking-tight text-stone-950">资讯库</h1>
+        <p className="text-sm text-stone-500 mt-1">
+          浏览从 RSS 拆解出的独立事件，或切换至按期号回看整期内容
         </p>
-      </div>
+      </header>
 
       <NewsClient
         initialItems={serialized}
